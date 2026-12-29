@@ -103,6 +103,16 @@ footer .wrap{padding:0}
 .hbar{height:16px;background:var(--dark);border-radius:6px;min-width:4px}
 @media(max-width:820px){.admin-layout{flex-direction:column}.admin-side{width:100%;position:static}.admin-tabs{flex-direction:row;overflow-x:auto}.admin-tabs button{white-space:nowrap}.admin-main{width:100%;padding:16px}}
 .small{font-size:13px;color:var(--mut)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+.hero-text h1{animation:slideIn .9s ease both}
+.hero-text p{animation:fadeUp .9s .25s ease both}
+.quick a{animation:fadeUp .7s ease both}
+.quick a:nth-child(2){animation-delay:.1s}.quick a:nth-child(3){animation-delay:.2s}.quick a:nth-child(4){animation-delay:.3s}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 @media(max-width:760px){
   .quick{grid-template-columns:1fr 1fr}
   .hero img{height:340px}
@@ -313,6 +323,9 @@ function route(){
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===page));
   document.getElementById('mainNav').classList.remove('open');
   window.scrollTo(0,0);
+  document.querySelectorAll('#app h2,#app .card,#app .step,#app .why li').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(i%4)*0.08+'s';});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
   if(page==='book') submitForm('bookForm','bookMsg','booking','Booking received! We will call you to confirm your appointment.');
   if(page==='quote') submitForm('quoteForm','quoteMsg','quote','Quote request received! We will call you back.');
   if(page==='admin') initAdmin();
