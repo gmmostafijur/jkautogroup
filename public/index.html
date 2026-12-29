@@ -16,7 +16,7 @@
 <style>
 :root{--red:#d90429;--dark:#111;--grey:#f4f4f5;--mut:#555}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1a1a;line-height:1.55;padding-bottom:64px}
+body{display:flex;flex-direction:column;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1a1a1a;line-height:1.55;padding-bottom:64px}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
 .banner{background:var(--red);color:#fff;text-align:center;padding:8px 12px;font-weight:600;font-size:14px}
@@ -33,7 +33,7 @@ nav a.active{color:#fff;border-bottom-color:var(--red)}
 .burger{display:none;background:none;border:0;color:#fff;font-size:26px;cursor:pointer;margin-left:auto}
 .wrap{max-width:1100px;margin:0 auto;padding:28px 16px}
 .hero{position:relative;color:#fff;background:#000}
-.hero img{width:100%;height:440px;object-fit:cover;opacity:.75}
+.hero img{width:100%;height:440px;object-fit:cover;opacity:.55}
 .hero-text{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:1100px;margin:0 auto;width:100%}
 .hero h1{font-size:clamp(28px,5vw,46px);font-weight:900;line-height:1.12;text-transform:uppercase;max-width:560px}
 .hero h1 span{color:var(--red)}
@@ -66,7 +66,7 @@ td,th{padding:9px;border-bottom:1px solid #e3e3e3;text-align:left;vertical-align
 .faq details{background:var(--grey);border-radius:10px;padding:14px 16px;margin-bottom:10px}
 .faq summary{font-weight:700;cursor:pointer}
 .map{width:100%;height:340px;border:0;border-radius:12px}
-footer{background:var(--dark);color:#ccc;padding:30px 16px;margin-top:20px}
+main{flex:1}footer{background:var(--dark);color:#ccc;padding:30px 16px;margin-top:20px}
 footer .wrap{padding:0}
 .stickybar{position:fixed;bottom:0;left:0;right:0;display:none;z-index:60}
 .stickybar a{flex:1;text-align:center;padding:16px;font-weight:800;color:#fff}
@@ -90,21 +90,19 @@ footer .wrap{padding:0}
 </style>
 </head>
 <body>
-<div class="banner" id="offerBanner">Call (910) 527-8630 to book your repair</div>
+<div class="banner" id="offerBanner" style="display:none"></div>
 <header>
   <div class="topbar">
     <a class="logo" href="#home">JK <span>AUTO GROUP</span> LLC<small>AUTO REPAIR &amp; BODY SHOP</small></a>
     <button class="burger" id="burger" aria-label="Menu">☰</button>
     <div class="topinfo">
       <span class="hours-today" id="todayHours"></span>
-      <a id="topPhone" href="tel:+19105278630" style="font-weight:800"></a>
-      <a class="btn" href="#book">Book Appointment</a>
     </div>
   </div>
   <nav id="mainNav"></nav>
 </header>
 
-<main id="app"></main>
+<main id="app"><div class="wrap"><p class="sub">Loading…</p></div></main>
 
 <footer>
   <div class="wrap">
@@ -159,10 +157,10 @@ function pageHome(){
   <section class="hero"><img src="/images/hero-sedan.webp" alt="Clean sedan in an auto repair garage">
     <div class="hero-text"><h1>Get Your Ride <span>Back In Shape.</span></h1>
     <p>Auto repair, body work, used cars and rentals — all under one roof in Fayetteville, NC.</p>
-    <div><a class="btn" href="#book">Book Appointment</a> <a class="btn ghost" href="tel:+19105278630">Call ${esc(DATA.settings.phone)}</a></div></div>
+</div>
   </section>
   <div class="quick">
-    <a href="#book">Book Appointment</a><a href="#quote">Get a Quote</a><a href="#used-cars">Used Cars</a><a href="#rentals">Rentals</a>
+    <a href="#services">Our Services</a><a href="#quote">Get a Quote</a><a href="#used-cars">Used Cars</a><a href="#rentals">Rentals</a>
   </div>
   <section class="wrap"><h2>What We Do</h2><p class="sub">Everything your car needs, in one place.</p>
     <div class="grid">${serviceCards()}</div></section>
@@ -254,7 +252,7 @@ function pageAdmin(){
 
 const RENDER={
   'home':pageHome,
-  'services':()=>`<section class="wrap"><h2>Our Services</h2><p class="sub">Repair, body work, sales, rentals and insurance help.</p><div class="grid">${serviceCards()}</div><p style="margin-top:20px"><a class="btn" href="#book">Book Appointment</a></p></section>`,
+  'services':()=>`<section class="wrap"><h2>Our Services</h2><p class="sub">Repair, body work, sales, rentals and insurance help.</p><div class="grid">${serviceCards()}</div></section>`,
   'used-cars':()=>`<section class="wrap"><h2>Used Cars</h2><p class="sub">Cars for sale at JK Auto Group.</p>${DATA.usedCars.length?listingCards(DATA.usedCars):emptyBox('Inventory coming soon — call us for current cars.')}</section>`,
   'rentals':()=>`<section class="wrap"><h2>Car Rentals</h2><p class="sub">Need wheels while yours is in the shop?</p>${DATA.rentals.length?listingCards(DATA.rentals,' / day'):emptyBox('Call for current rental availability.')}</section>`,
   'before-after':()=>`<section class="wrap"><h2>Before / After</h2><p class="sub">Body work transformations.</p>${DATA.beforeAfter.length?'<div class="grid">'+DATA.beforeAfter.map(i=>`<div class="card">${i.before?`<img src="${esc(i.before)}" alt="Before" style="border-radius:8px;margin-bottom:8px">`:''}${i.after?`<img src="${esc(i.after)}" alt="After" style="border-radius:8px;margin-bottom:8px">`:''}<p>${esc(i.caption||'')}</p></div>`).join('')+'</div>':emptyBox('Photos coming soon.')}</section>`,
@@ -429,9 +427,8 @@ async function logout(){await adminApi('logout');ADMIN=null;initAdmin();}
 
 function applySettings(){
   const s=DATA.settings;
-  document.getElementById('offerBanner').textContent=s.offerBanner;
+  const ob=document.getElementById('offerBanner');ob.textContent=s.offerBanner||'';ob.style.display=s.offerBanner?'block':'none';
   document.getElementById('todayHours').textContent=todayHoursText();
-  document.getElementById('topPhone').textContent=s.phone;
   document.getElementById('footAddr').textContent=s.address;
   document.getElementById('footPhone').textContent=s.phone;
   const fe=document.getElementById('footEmail'); fe.textContent=s.email; fe.href='mailto:'+s.email;
