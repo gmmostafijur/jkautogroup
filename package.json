@@ -1,0 +1,1 @@
+{"description":"JK Auto Group LLC website with booking and admin panel","engines":{"node":">=18"},"name":"jk-auto-group-website","private":true,"scripts":{"dev":"node dev-server.js"},"version":"1.0.0"}
